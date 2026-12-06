@@ -1,0 +1,148 @@
+/* ───── Design wie esm-famil: Teppich-Farben kommen aus THEMES (app.js) ───── */
+@font-face { font-family: Vazirmatn; src: url(fonts/Vazirmatn-Bold.ttf); font-weight: 100 900; }
+:root {
+  --field:#9a1b1f; --dark:#1f2a4d; --cream:#efe2c6; --gold:#d1b47c; --accent:#9a1b1f; --accent2:#6f9c86;
+  --paper:#fbf4e6; --ink:#2a1a14; --muted:#7a6250; --line:#dccaa4; --sq:#6f9c86;
+  --ok:#dfeccd; --shared:#f8e3a6; --bad:#f2c7bd;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background-color:var(--field); background-image:var(--pattern); }
+body { margin:0; min-height:100vh; font-family: Vazirmatn, "Segoe UI", Tahoma, system-ui, sans-serif; color:var(--ink);
+       background-color:var(--field); background-image:var(--pattern); transition:background-color .3s; }
+
+header { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 18px 26px;
+         background:var(--dark); color:var(--cream); }
+header::after { content:""; position:absolute; left:0; right:0; bottom:0; height:16px; background-image:var(--strip); background-repeat:repeat-x; }
+header h1 { margin:0; font-size:22px; display:flex; align-items:center; gap:10px; white-space:nowrap; }
+header h1 i { display:inline-block; width:34px; height:34px; background:var(--medal) center/contain no-repeat; }
+.tools { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.langs { display:flex; gap:4px; }
+.langs button, #themeBtn { background:transparent; color:var(--cream); border:1px solid var(--gold); border-radius:8px; padding:4px 10px; cursor:pointer; font:inherit; font-size:14px; }
+.langs button.on { background:var(--cream); color:var(--dark); }
+#themes { position:absolute; top:100%; inset-inline-end:12px; z-index:10; margin-top:4px; background:var(--paper); border:3px solid var(--gold);
+          outline:6px solid var(--dark); border-radius:6px; padding:12px; width:min(340px, 92vw); display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+#themes button { display:flex; align-items:center; gap:8px; padding:6px; border:2px solid transparent; border-radius:8px; background:none;
+                 cursor:pointer; font:inherit; font-size:14px; color:var(--ink); text-align:start; }
+#themes button.on { border-color:var(--accent); }
+#themes b { flex:0 0 34px; height:46px; border-radius:3px; }
+
+main { max-width:900px; margin:0 auto; padding:26px 18px; }
+/* Karte = kleiner Teppich: Doppelrahmen + Eckornamente */
+.card { position:relative; background-color:var(--paper); background-image:var(--corners); background-repeat:no-repeat;
+        background-position:top left, top right, bottom left, bottom right; background-size:56px 56px;
+        border:3px solid var(--gold); outline:9px solid var(--dark); outline-offset:0; box-shadow:0 0 0 12px var(--gold), 0 10px 30px #0006;
+        border-radius:2px; padding:30px 34px; margin:14px 12px 34px; }
+h2 { margin:0 0 12px; font-size:19px; color:var(--accent); }
+label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
+input, textarea, select { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:2px solid var(--line); border-radius:6px; background:#fffdf7; color:var(--ink); }
+input:focus, textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+button.btn { font:inherit; font-size:16px; padding:10px 18px; border-radius:6px; border:2px solid var(--gold); background:var(--accent); color:var(--cream); cursor:pointer; }
+button.btn.sec { background:var(--cream); color:var(--dark); }
+button.btn.danger { background:var(--dark); }
+button.btn:disabled { opacity:.45; cursor:not-allowed; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.row > * { flex:1; }
+.players { list-style:none; padding:0; margin:0; }
+.players li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); }
+.players li:last-child { border:0; }
+.players .pname { flex:1; }
+.avatar { width:32px; height:32px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:14px;
+          background:var(--accent2) center/cover; color:var(--cream); border:2px solid var(--gold); }
+.tag { font-size:12px; background:var(--cream); color:var(--accent); border:1px solid var(--gold); padding:1px 8px; border-radius:20px; margin-inline-start:6px; white-space:nowrap; }
+.off { opacity:.45; }
+.code { font-size:28px; letter-spacing:4px; font-weight:bold; direction:ltr; color:var(--dark); }
+.muted { color:var(--muted); font-size:14px; }
+.center { text-align:center; }
+.hidden { display:none !important; }
+.toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--dark); color:var(--cream); border:2px solid var(--gold);
+         padding:10px 18px; border-radius:8px; z-index:20; max-width:90vw; text-align:center; }
+#offline { position:sticky; top:0; z-index:15; background:var(--cream); color:var(--dark); border-bottom:3px solid var(--gold); text-align:center; padding:8px; font-size:15px; direction:ltr; }
+.medal-big { width:150px; height:150px; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:56px;
+             background:var(--medal-big) center/contain no-repeat; line-height:1; }
+@media (max-width:520px) { .card { padding:24px 18px; margin:14px 10px 30px; } header h1 { font-size:18px; } main { padding:20px 10px; } }
+
+/* ───── Spiele-Auswahl ───── */
+.tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; }
+.tile { font:inherit; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
+        padding:10px 4px; color:var(--ink); background:#fffdf7; border:2px solid var(--line); border-radius:8px; }
+.tile .glyph { font-size:28px; line-height:1.2; }
+.tile b { font-size:14px; }
+.tile small { font-size:11px; color:var(--muted); }
+.tile.selected { border-color:var(--accent); box-shadow:0 0 0 2px var(--gold); background:#fff; }
+.tile:disabled { cursor:default; }
+.seg { display:flex; gap:6px; margin-top:8px; }
+.seg button { flex:1; font:inherit; font-size:14px; cursor:pointer; padding:8px 4px; border-radius:6px; background:#fffdf7; color:var(--ink); border:2px solid var(--line); }
+.seg button.on { background:var(--dark); color:var(--cream); border-color:var(--gold); }
+.seg button:disabled { opacity:.45; cursor:default; }
+.options { margin:0 0 14px; }
+
+/* ───── Gemeinsame Spiel-Elemente ───── */
+.status-line { text-align:center; font-weight:bold; margin:10px 0 4px; color:var(--dark); min-height:1.4em; }
+.result { text-align:center; font-size:20px; font-weight:bold; color:var(--accent); padding:10px; margin:10px 0; border:2px dashed var(--gold); border-radius:8px; background:#fffdf7; }
+.pbar { display:flex; align-items:center; gap:8px; margin:6px 0; font-weight:bold; }
+.pbar.turn { color:var(--accent); }
+.pbar.turn::after { content:"⏳"; }
+.dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--dark); display:inline-block; flex:none; }
+.timer { text-align:center; font-size:22px; font-variant-numeric:tabular-nums; margin:6px 0; }
+.bar { height:10px; background:var(--cream); border:1px solid var(--gold); border-radius:2px; overflow:hidden; margin:8px 0 16px; }
+.bar div { height:100%; background:var(--accent); transition:width .25s linear; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.chip { font:inherit; font-size:14px; padding:6px 12px; border-radius:20px; border:2px solid var(--line); background:#fffdf7; color:var(--ink); cursor:pointer; }
+.chip.on { background:var(--accent); color:var(--cream); border-color:var(--gold); }
+.chip:disabled { cursor:default; opacity:.6; }
+.big-role { text-align:center; font-size:26px; font-weight:bold; color:var(--accent); margin:8px 0; }
+.scores { width:100%; border-collapse:collapse; font-size:15px; margin-top:8px; }
+.scores th, .scores td { border:1px solid var(--line); padding:6px; text-align:center; }
+.scores th { background:var(--dark); color:var(--cream); }
+
+/* ───── Schach ───── */
+.board { display:grid; grid-template-columns:repeat(8, 1fr); grid-template-rows:repeat(8, 1fr);
+         width:100%; aspect-ratio:1; direction:ltr; border:5px solid var(--dark); box-shadow:0 0 0 3px var(--gold);
+         border-radius:3px; overflow:hidden; touch-action:manipulation; }
+.sq { position:relative; display:grid; place-items:center; min-width:0; min-height:0; overflow:hidden;
+      font-size:min(8vw, 36px); line-height:1; cursor:pointer; user-select:none; }
+.sq.l { background:var(--paper); }
+.sq.d { background:var(--sq); }
+.sq.last { box-shadow:inset 0 0 0 100px rgba(209,180,124,.55); }
+.sq.sel { box-shadow:inset 0 0 0 100px rgba(31,42,77,.35); }
+.sq.check { background:radial-gradient(circle, #ff3b3b 0 35%, transparent 75%), var(--paper); }
+.sq.target::after { content:""; position:absolute; width:28%; height:28%; border-radius:50%; background:rgba(31,42,77,.45); }
+.sq.target.cap::after { width:86%; height:86%; background:none; border:4px solid rgba(31,42,77,.5); }
+.pc { position:relative; z-index:1; }
+.pc.w { color:#fffaf0; text-shadow:0 0 2px #000, 0 0 1px #000, 0 1px 2px #000; }
+.pc.b { color:#151a2e; text-shadow:0 0 2px rgba(255,255,255,.7); }
+.coord { position:absolute; font-size:9px; font-weight:bold; opacity:.6; color:var(--ink); }
+.coord.f { bottom:1px; right:3px; }
+.coord.r { top:1px; left:3px; }
+.history { font-size:12px; color:var(--muted); text-align:center; direction:ltr; min-height:1.2em; word-break:break-word; }
+.promo { display:flex; gap:8px; justify-content:center; margin-top:10px; }
+.promo button { font-size:34px; width:56px; height:56px; cursor:pointer; background:#fffdf7; border:2px solid var(--dark); border-radius:8px; }
+
+/* ───── Klassisch (erstes Design): Rautenfeld, Bordüre nur oben/unten, runde Karten ───── */
+html.classic, html.classic body {
+  background:
+    repeating-conic-gradient(from 45deg, rgba(0,0,0,.07) 0 25%, transparent 0 50%) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 50% 35%, var(--field-light) 0%, var(--field) 45%, var(--field-deep) 100%);
+  background-attachment: fixed;
+}
+.classic main { position:relative; margin:30px auto; padding-top:20px; padding-bottom:20px;
+  border-top:14px solid transparent; border-bottom:14px solid transparent;
+  border-image: repeating-linear-gradient(45deg, var(--stripe-a) 0 7px, var(--stripe-b) 7px 9px, var(--stripe-c) 9px 15px, var(--stripe-b) 15px 17px) 14; }
+.classic main::before, .classic main::after { content:""; position:absolute; left:0; right:0; height:12px;
+  background:repeating-linear-gradient(90deg, var(--stripe-c) 0 2px, transparent 2px 6px); }
+.classic main::before { top:-28px; } .classic main::after { bottom:-28px; }
+.classic .card { background:linear-gradient(180deg, var(--cream), #e6d3a8); outline:none; border:2px solid var(--gold); border-radius:14px;
+  box-shadow: inset 0 0 0 5px var(--cream), inset 0 0 0 7px var(--dark), 0 6px 16px rgba(0,0,0,.35); margin:14px 0 18px; padding:24px 18px; }
+.classic h2 { text-align:center; }
+.classic h2::before, .classic h2::after { content:" ❖ "; color:var(--gold); font-size:13px; }
+.classic button.btn { border-radius:12px; box-shadow:0 3px 0 #0e1428; }
+.classic #btn-start, .classic .result + .row .btn { background:var(--gold); color:var(--ink); border-color:var(--dark); }
+.classic header { background:var(--dark); }
+
+/* ───── Teamwahl ───── */
+.tp { border:2px solid var(--line); border-inline-end:5px solid var(--dark); border-radius:12px; background:#fffdf7; padding:12px 14px; margin-bottom:12px; }
+.tp h3 { margin:0; font-size:18px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.tp h3 span { font-size:14px; direction:ltr; }
+.tp-teams { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.tp-box { border:2px solid var(--line); border-inline-end:5px solid var(--tc); border-radius:10px; padding:8px 10px; background:#fffdf7; font-size:14px; }
+.tp-box b { display:block; font-size:16px; margin-bottom:6px; }
