@@ -291,6 +291,7 @@ function spawnMagicDissolve(x, y, r) {
 
 function startStarfield() {
   const canvas = $("#starfield-canvas");
+  try { tg?.setBackgroundColor?.("#000000"); tg?.setHeaderColor?.("#000000"); } catch {}
   if (!canvas || starRaf) return;
   canvas.classList.remove("hidden");
   const g = canvas.getContext("2d");
@@ -366,6 +367,8 @@ function stopStarfield() {
     canvas.classList.add("hidden");
     if (canvas._onResize) { window.removeEventListener("resize", canvas._onResize); delete canvas._onResize; }
   }
+  const th = THEMES.find((x) => x.id === themeId) || THEMES[0];
+  try { tg?.setHeaderColor?.(th.dark); tg?.setBackgroundColor?.(th.field); } catch {}
 }
 
 // ── Jedes Öffnen: Zufälliges Spiel-Motiv mit echt lebendiger Szene ──
