@@ -484,11 +484,12 @@ html[data-style="modern"] .table-banner {
   border: 1px solid var(--border);
   border-radius: 18px;
 }
-.table-banner > img.banner-bg {
+.table-banner > .banner-bg {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  pointer-events: none;
 }
 .banner-vignette {
   position: absolute;

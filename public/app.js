@@ -188,13 +188,6 @@ $("#langBtn")?.addEventListener("click", () => {
   applyLang();
 });
 
-$("#bottomMedalBtn")?.addEventListener("click", () => {
-  const acc = $("#acc-leaderboard");
-  if (!acc) return;
-  acc.open = true;
-  acc.scrollIntoView({ behavior: "smooth", block: "center" });
-});
-
 // ── Hilfsfunktionen ──
 let toastTimer;
 function toast(msg) {
@@ -380,8 +373,17 @@ store.set("lastBannerGame", bannerGame);
 
 function initBanner(el) {
   if (!el) return;
-  el.innerHTML = `<img class="banner-bg" src="banners/${bannerGame}.gif" onerror="this.onerror=null;this.src='table-banner.jpg'" alt="">
+  el.innerHTML = `<video class="banner-bg" src="banners/${bannerGame}.mp4" poster="art/${bannerGame}.jpg" autoplay loop muted playsinline preload="auto"></video>
     <div class="banner-vignette"></div>`;
+  const vid = el.querySelector("video");
+  if (vid) {
+    vid.muted = true;
+    vid.onerror = () => {
+      el.innerHTML = `<img class="banner-bg" src="art/${bannerGame}.jpg" onerror="this.onerror=null;this.src='table-banner.jpg'" alt="">
+        <div class="banner-vignette"></div>`;
+    };
+    vid.play().catch(() => {});
+  }
 }
 initBanner($("#banner-home"));
 initBanner($("#banner-room"));
@@ -693,9 +695,7 @@ window.teamPicker = (box, room, c, setPref, game, { roles = null, maxPerTeam = 0
     <h3>${t("tp_title")}<span class="tp-badge">${nf(cap)} × ${nf(cap)}</span></h3>
     <label>${t("tp_yourTeam")}</label><div class="seg">${teamBtn("red")}${autoBtn("team")}${teamBtn("blue")}</div>
     ${roles ? `<label>${t("tp_yourRole")}</label><div class="seg">${roles.slice(0, 1).map(([v, label]) => `<button data-k="role" data-v="${v}" class="${mine.role === v ? "on" : ""}">${label}</button>`).join("")}${autoBtn("role")}${roles.slice(1).map(([v, label]) => `<button data-k="role" data-v="${v}" class="${mine.role === v ? "on" : ""}">${label}</button>`).join("")}</div>` : ""}
-    <div class="tp-teams">${box2("red")}${box2("blue")}</div>
-    ${open.length ? `<p style="margin:10px 0 0;font-size:13px">${t("tp_open")} ${open.map((p) => `<span class="chip" style="cursor:default">${esc(p.name)}</span>`).join(" ")}</p>` : ""}
-    ${note ? `<p class="muted" style="margin:8px 0 0">${note}</p>` : ""}</div>`;
+    <div class="tp-teams">${box2("red")}${box2("blue")}</div></div>`;
   box.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { haptic(); setPref({ ...mine, [b.dataset.k]: b.dataset.v }); }));
 };
 
