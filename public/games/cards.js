@@ -84,7 +84,7 @@ Object.assign(I18N.en, {
     lobbyPanel(box, room, c, setPref) {
       const v = room.settings?.cards?.variant || "hokm";
       if (v !== "hokm" && v !== "shelem") { box.innerHTML = ""; return; }
-      teamPicker(box, room, c, setPref, "cards", { maxPerTeam: 2, note: c.t("tp_fill") });
+      teamPicker(box, room, c, setPref, "cards", { maxPerTeam: 2 });
     },
     defaultOptions: () => ({ variant: "hokm", seats: 4 }),
     lobbyOptions(box, o, c, redraw) {
