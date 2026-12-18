@@ -395,7 +395,7 @@ const aladdinImg = new Image();
 aladdinImg.src = "art/aladdin-carpet.png";
 let winCelRaf = null;
 
-function playAladdinCelebration(points = 0) {
+function playAladdinCelebration() {
   const wrap = $("#win-celebration");
   const canvas = $("#win-carpet-canvas");
   const banner = $("#win-banner");
@@ -403,7 +403,6 @@ function playAladdinCelebration(points = 0) {
   if (winCelRaf) { cancelAnimationFrame(winCelRaf); winCelRaf = null; }
 
   $("#win-hero-title").textContent = t("winHeroTitle");
-  $("#win-hero-sub").textContent = points > 0 ? t("winHeroSub", { pts: nf(points) }) : t("winHeroSubNoPts");
   banner.classList.remove("show");
   wrap.classList.remove("hidden");
   try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch { haptic("medium"); }
@@ -418,33 +417,30 @@ function playAladdinCelebration(points = 0) {
   window.addEventListener("resize", resize);
 
   const TOTAL_MS = 10000;
-  const FLY_IN_MS = 1800;
-  const HOVER_END_MS = 8200;
-  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
-  const easeInQuad = (x) => x * x;
+  const PASS_COUNT = 4;
+  const PASS_MS = TOTAL_MS / PASS_COUNT; // 2.5s pro dynamischem Überflug = 4x sichtbar in Gegenrichtungen
+  const easeInOutSine = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
 
   const trailStars = [];
   let spawnAcc = 0;
   const t0 = performance.now();
   let last = t0;
-  let bannerShown = false;
 
-  const spawnBehindStar = (cx, cy, cw, ch, vxBase) => {
-    // Alle Sterne hinter & unter dem Teppich sind leuchtend gelb und fallen sanft nach unten
-    const backX = cx - cw * (0.12 + Math.random() * 0.36);
-    const backY = cy + ch * (0.14 + Math.random() * 0.28);
+  const spawnBehindStar = (cx, cy, cw, ch, dir) => {
+    // Alle Sterne entstehen direkt hinter dem Teppich (entgegen Flugrichtung) und fallen leuchtend gelb nach unten
+    const backX = cx - dir * cw * (0.16 + Math.random() * 0.34);
+    const backY = cy + ch * (0.10 + Math.random() * 0.28);
     trailStars.push({
       x: backX,
       y: backY,
-      vx: vxBase - 16 - Math.random() * 40,
-      vy: 36 + Math.random() * 58,
-      r: 3.0 + Math.random() * 4.0,
+      vx: -dir * (24 + Math.random() * 48) + (Math.random() - 0.5) * 18,
+      vy: 38 + Math.random() * 64,
+      r: 3.1 + Math.random() * 4.2,
       rot: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 3.0,
+      spin: (Math.random() - 0.5) * 3.4,
       twinkle: Math.random() * Math.PI * 2,
       born: performance.now(),
-      life: 1400 + Math.random() * 1000,
-      gold: true,
+      life: 1350 + Math.random() * 950,
     });
   };
 
@@ -453,6 +449,40 @@ function playAladdinCelebration(points = 0) {
     window.removeEventListener("resize", resize);
     banner.classList.remove("show");
     wrap.classList.add("hidden");
+  };
+
+  const passSpec = (passIdx, u, vw, vh, drawW) => {
+    // 4 energiegeladene Überflüge in Gegenrichtungen (links->unten-rechts, rechts-unten->links-oben, links-oben->rechts, rechts->links)
+    const padX = drawW * 0.58;
+    const L = -padX, R = vw + padX;
+    const e = easeInOutSine(u);
+    let x, y, dir, arch;
+    if (passIdx === 0) {
+      // Pass 1: Von links nach rechts-unten
+      dir = 1;
+      x = L + (R - L) * e;
+      y = vh * (0.24 + 0.44 * e) - Math.sin(u * Math.PI) * vh * 0.12;
+      arch = 0.08 * Math.cos(u * Math.PI);
+    } else if (passIdx === 1) {
+      // Pass 2 (Gegenrichtung): Von rechts-unten hoch zur oberen linken Ecke raus
+      dir = -1;
+      x = R + (L - R) * e;
+      y = vh * (0.72 - 0.56 * e) - Math.sin(u * Math.PI) * vh * 0.10;
+      arch = -0.12;
+    } else if (passIdx === 2) {
+      // Pass 3 (Gegenrichtung): Aus der oberen linken Ecke schwungvoll über die Mitte nach rechts
+      dir = 1;
+      x = L + (R - L) * e;
+      y = vh * (0.16 + 0.14 * e) + Math.sin(u * Math.PI) * vh * 0.18;
+      arch = 0.09 * Math.cos(u * Math.PI);
+    } else {
+      // Pass 4 (Finale Gegenrichtung): Von rechts oben im großen Bogen nach links-oben
+      dir = -1;
+      x = R + (L - R) * e;
+      y = vh * (0.24 + 0.06 * e) + Math.sin(u * Math.PI) * vh * 0.14;
+      arch = 0.07 * Math.cos(u * Math.PI);
+    }
+    return { x, y, dir, tilt: arch + Math.sin(u * Math.PI * 3) * 0.035, scale: 0.92 + 0.12 * Math.sin(u * Math.PI) };
   };
 
   const tick = (now) => {
@@ -467,83 +497,65 @@ function playAladdinCelebration(points = 0) {
     g.clearRect(0, 0, vw, vh);
 
     const aspect = aladdinImg.naturalWidth && aladdinImg.naturalHeight ? aladdinImg.naturalHeight / aladdinImg.naturalWidth : 0.62;
-    const drawW = Math.min(205, Math.max(150, vw * 0.50));
+    const drawW = Math.min(198, Math.max(145, vw * 0.48));
     const drawH = drawW * aspect;
-    const hoverX = vw * 0.5;
-    const hoverY = Math.max(105, Math.min(vh * 0.25, vh - drawH - 130));
 
-    let cx = hoverX, cy = hoverY, tilt = 0, scale = 1, activeFlight = true, vxTrail = -10;
-    if (elapsed < FLY_IN_MS) {
-      const p = easeOutCubic(elapsed / FLY_IN_MS);
-      const sx = -drawW * 0.55, sy = vh * 0.74;
-      cx = sx + (hoverX - sx) * p;
-      cy = sy + (hoverY - sy) * p - Math.sin(p * Math.PI) * 55;
-      tilt = -0.14 * (1 - p) + 0.02 * p;
-      scale = 0.78 + 0.22 * p;
-      vxTrail = -55;
-    } else if (elapsed < HOVER_END_MS) {
-      const ht = (elapsed - FLY_IN_MS) / 1000;
-      cx = hoverX + Math.sin(ht * 1.3) * 10;
-      cy = hoverY + Math.sin(ht * 2.6) * 8;
-      tilt = Math.cos(ht * 1.9) * 0.032;
-      if (elapsed > 1400 && !bannerShown) {
-        bannerShown = true;
-        banner.style.top = Math.round(Math.min(vh * 0.50, hoverY + drawH * 0.52)) + "px";
-        banner.classList.add("show");
-      }
-      if (elapsed > HOVER_END_MS - 450) banner.classList.remove("show");
-    } else if (elapsed < TOTAL_MS) {
-      const p = easeInQuad((elapsed - HOVER_END_MS) / (TOTAL_MS - HOVER_END_MS));
-      const ex = vw + drawW * 0.65, ey = Math.max(30, hoverY - vh * 0.22);
-      cx = hoverX + (ex - hoverX) * p;
-      cy = hoverY + (ey - hoverY) * p;
-      tilt = -0.18 * p;
-      scale = 1 - 0.14 * p;
-      vxTrail = -75;
-    } else {
-      activeFlight = false;
-    }
+    let flight = null;
+    if (elapsed < TOTAL_MS) {
+      const passIdx = Math.min(PASS_COUNT - 1, Math.floor(elapsed / PASS_MS));
+      const u = Math.min(1, (elapsed - passIdx * PASS_MS) / PASS_MS);
+      flight = passSpec(passIdx, u, vw, vh, drawW);
 
-    // Sterne hinter dem Teppich erzeugen & zuerst zeichnen (liegen hinter Aladdin/Teppich)
-    if (activeFlight && elapsed < TOTAL_MS - 350) {
-      spawnAcc += dt * (elapsed < FLY_IN_MS || elapsed > HOVER_END_MS ? 38 : 22);
+      spawnAcc += dt * 42;
       while (spawnAcc >= 1) {
-        spawnBehindStar(cx, cy, drawW * scale, drawH * scale, vxTrail);
+        spawnBehindStar(flight.x, flight.y, drawW * flight.scale, drawH * flight.scale, flight.dir);
         spawnAcc -= 1;
       }
+
+      const onScreen = flight.x > vw * 0.06 && flight.x < vw * 0.94;
+      banner.classList.toggle("show", onScreen);
+      if (onScreen) {
+        const bx = Math.max(85, Math.min(vw - 85, flight.x));
+        const by = Math.max(60, Math.min(vh - 64, flight.y + drawH * flight.scale * 0.50));
+        banner.style.left = Math.round(bx) + "px";
+        banner.style.top = Math.round(by) + "px";
+      }
+    } else {
+      banner.classList.remove("show");
     }
 
+    // Alle gelben Sterne hinter Aladdin/Teppich zeichnen
     for (let i = trailStars.length - 1; i >= 0; i--) {
       const s = trailStars[i];
       const age = now - s.born;
-      if (age >= s.life || s.y > vh + 20) { trailStars.splice(i, 1); continue; }
+      if (age >= s.life || s.y > vh + 24) { trailStars.splice(i, 1); continue; }
       const lp = age / s.life;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      s.vy += 42 * dt; // fallen nach unten ab
-      s.vx *= (1 - 0.45 * dt);
+      s.vy += 46 * dt;
+      s.vx *= (1 - 0.5 * dt);
       s.rot += s.spin * dt;
-      const tw = 0.6 + 0.4 * Math.sin(now * 0.008 + s.twinkle);
-      const fade = lp < 0.12 ? lp / 0.12 : lp > 0.65 ? (1 - lp) / 0.35 : 1;
-      drawGlowingStar5(g, s.x, s.y, s.r * (1 - lp * 0.25), s.rot, Math.max(0, fade * tw), s.gold);
+      const tw = 0.62 + 0.38 * Math.sin(now * 0.009 + s.twinkle);
+      const fade = lp < 0.1 ? lp / 0.1 : lp > 0.65 ? (1 - lp) / 0.35 : 1;
+      drawGlowingStar5(g, s.x, s.y, s.r * (1 - lp * 0.22), s.rot, Math.max(0, fade * tw), true);
     }
 
-    // Goldener Schimmer direkt hinter dem Teppich + Aladdin-Teppich zeichnen
-    if (activeFlight && aladdinImg.complete && aladdinImg.naturalWidth > 0) {
+    if (flight && aladdinImg.complete && aladdinImg.naturalWidth > 0) {
+      const { x: cx, y: cy, dir, tilt, scale } = flight;
       const auraR = drawW * 0.56 * scale;
-      const aura = g.createRadialGradient(cx, cy + drawH * 0.08, 0, cx, cy + drawH * 0.08, auraR);
-      aura.addColorStop(0, "rgba(255, 212, 102, 0.32)");
+      const aura = g.createRadialGradient(cx, cy + drawH * 0.06, 0, cx, cy + drawH * 0.06, auraR);
+      aura.addColorStop(0, "rgba(255, 218, 70, 0.34)");
       aura.addColorStop(0.55, "rgba(130, 72, 200, 0.12)");
       aura.addColorStop(1, "rgba(0, 0, 0, 0)");
       g.fillStyle = aura;
       g.beginPath();
-      g.arc(cx, cy + drawH * 0.08, auraR, 0, Math.PI * 2);
+      g.arc(cx, cy + drawH * 0.06, auraR, 0, Math.PI * 2);
       g.fill();
 
       g.save();
       g.translate(cx, cy);
+      g.scale(dir * scale, scale);
       g.rotate(tilt);
-      g.scale(scale, scale);
       g.drawImage(aladdinImg, -drawW / 2, -drawH / 2, drawW, drawH);
       g.restore();
     }
@@ -784,7 +796,6 @@ function renderRoom(forceOptions = false) {
 
   $("#btn-lobby").classList.toggle("hidden", !(amHost || room.isDemo));
   $("#demo-badge").classList.toggle("hidden", !isSpectatingGame());
-  $("#game-title").textContent = gInfo.glyph + " " + gInfo.name[lang];
 }
 
 $("#cat-tabs").querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => {

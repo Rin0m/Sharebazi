@@ -805,7 +805,7 @@ html[data-style="modern"] .rank-num { color: var(--mint); }
 
 /* ───── Gemeinsame Spiel-Elemente ───── */
 .game-top-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
-.game-top-bar h2 { margin: 0; }
+.game-top-bar:has(#demo-badge.hidden) { display: none; }
 .status-line { text-align: center; font-weight: bold; margin: 10px 0 4px; color: var(--ink); min-height: 1.4em; }
 .result { text-align: center; font-size: 19px; font-weight: bold; color: var(--accent); padding: 12px; margin: 10px 0; border: 2px dashed var(--gold); border-radius: 10px; background: var(--surface-2); }
 html[data-style="modern"] .result { color: var(--mint); border-color: var(--mint); }
@@ -907,20 +907,21 @@ html[data-style="modern"][data-mode="dark"] .ef-table td.rejected { color: #ffab
   position: absolute;
   left: 50%;
   top: 42%;
-  transform: translate(-50%, -18%) scale(0.86);
+  transform: translate(-50%, 0) scale(0.84);
   opacity: 0;
-  min-width: 130px;
-  max-width: min(225px, 68vw);
-  padding: 7px 14px;
-  border-radius: 15px;
+  min-width: 118px;
+  max-width: min(210px, 64vw);
+  padding: 6px 14px;
+  border-radius: 14px;
   text-align: center;
   color: #fff8e6;
   background: radial-gradient(circle at 50% 0%, rgba(72, 34, 118, 0.94), rgba(20, 14, 42, 0.96));
-  border: 1.5px solid rgba(255, 214, 70, 0.9);
+  border: 1.5px solid rgba(255, 214, 70, 0.92);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), 0 0 18px rgba(255, 214, 60, 0.35);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: opacity 0.42s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: left, top, transform, opacity;
 }
 .win-banner::before {
   content: "";
@@ -928,27 +929,21 @@ html[data-style="modern"][data-mode="dark"] .ef-table td.rejected { color: #ffab
   top: -7px;
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   background: rgba(52, 26, 86, 0.95);
-  border-top: 1.5px solid rgba(255, 214, 70, 0.9);
-  border-left: 1.5px solid rgba(255, 214, 70, 0.9);
+  border-top: 1.5px solid rgba(255, 214, 70, 0.92);
+  border-left: 1.5px solid rgba(255, 214, 70, 0.92);
 }
 .win-banner.show {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
 }
 .win-hero-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   line-height: 1.25;
   color: #ffe45e;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
 }
-.win-hero-sub {
-  margin-top: 1px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff3c4;
-}
-.win-hero-sub:empty { display: none; }
