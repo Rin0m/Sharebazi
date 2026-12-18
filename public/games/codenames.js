@@ -52,47 +52,106 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
   const COL = { red: "#ea4328", blue: "#0f9be0", neutral: "#d4b58f", assassin: "#474a4f" };
   const SYM = { red: "●", blue: "◆", neutral: "○", assassin: "✕" };
 
-  // Originale illustrierte Porträts für aufgedeckte Karten (Rot, Blau, Neutral, Attentäter)
+  // Comic-Noir Agenten-Porträts (nur Mann & Frau im Spionage-Stil für Rot, Blau, Neutral, Attentäter)
   function agentPortrait(kind, idx) {
-    const pal = {
-      red: { bg1: "#7f180b", bg2: "#d44024", suit: "#5d150c", accent: "#f28c68" },
-      blue: { bg1: "#0c355e", bg2: "#1682c4", suit: "#103b66", accent: "#7ad4ff" },
-      neutral: { bg1: "#8b7c68", bg2: "#d6c8b2", suit: "#6a5c49", accent: "#f2e8d8" },
-      assassin: { bg1: "#111317", bg2: "#30343d", suit: "#08090b", accent: "#a8b0bc" },
-    }[kind] || { bg1: "#6a5c49", bg2: "#d6c8b2", suit: "#4d4132", accent: "#fff" };
+    const uid = `${kind}_${idx}`;
+    const bgPal = {
+      red: ["#6f1407", "#dc4818", "#9a230b", "#ff9955", "#2b0502"],
+      blue: ["#1b2e42", "#4b79a1", "#2c4c6b", "#9cd2f5", "#0c1824"],
+      neutral: ["#5c4a38", "#b99e7c", "#7c654c", "#ebd7bc", "#261d14"],
+      assassin: ["#090b0f", "#272d38", "#13171f", "#8a95a8", "#040507"],
+    }[kind] || ["#5c4a38", "#b99e7c", "#7c654c", "#ebd7bc", "#261d14"];
+    const [c1, c2, c3, hi, dk] = bgPal;
+    const isWoman = idx % 2 === 1;
+    const shades = Math.floor(idx / 2) % 2 === 1;
 
-    const skin = ["#f2c29b", "#d99b72", "#8d583b", "#f6d4b8"][idx % 4];
-    const hair = ["#261c17", "#b87a3d", "#d8dce0", "#181a20"][idx % 4];
-    const glasses = (kind === "red" || kind === "blue") && idx % 2 === 0;
-    const hat = kind === "assassin" || (kind === "neutral" && idx % 2 === 1);
-    const shortHair = idx % 2 === 1;
-
-    return `<svg viewBox="0 0 100 76" preserveAspectRatio="xMidYMid slice" class="cn-art">
+    const hall = `
       <defs>
-        <linearGradient id="bg_${kind}_${idx}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${pal.bg1}"/>
-          <stop offset="100%" stop-color="${pal.bg2}"/>
+        <linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${c1}"/><stop offset="52%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/>
         </linearGradient>
+        <radialGradient id="gl_${uid}" cx="50%" cy="48%" r="55%">
+          <stop offset="0%" stop-color="${hi}" stop-opacity="0.45"/><stop offset="100%" stop-color="${dk}" stop-opacity="0.55"/>
+        </radialGradient>
       </defs>
-      <rect width="100" height="76" fill="url(#bg_${kind}_${idx})"/>
-      <rect x="8" y="6" width="84" height="58" rx="3" fill="none" stroke="${pal.accent}" stroke-opacity=".22" stroke-width="1.5"/>
-      <line x1="22" y1="6" x2="22" y2="64" stroke="${pal.accent}" stroke-opacity=".16"/>
-      <line x1="78" y1="6" x2="78" y2="64" stroke="${pal.accent}" stroke-opacity=".16"/>
-      <path d="M18 76 C22 54, 78 54, 82 76 Z" fill="${pal.suit}" stroke="#141414" stroke-width="1.5"/>
-      <path d="M43 57 L50 74 L57 57 Z" fill="#f7f5f0"/>
-      <path d="M48 61 L50 75 L52 61 Z" fill="${pal.bg2}"/>
-      <rect x="44" y="45" width="12" height="14" rx="4" fill="${skin}"/>
-      ${!shortHair && !hat ? `<path d="M32 30 Q30 50 38 56 L62 56 Q70 50 68 30 Z" fill="${hair}"/>` : ""}
-      <ellipse cx="50" cy="31" rx="14" ry="17" fill="${skin}" stroke="#1a120c" stroke-width="1.4"/>
-      <path d="M35 28 Q38 11 50 12 Q62 11 65 28 Q58 19 50 21 Q42 19 35 28 Z" fill="${hair}"/>
-      ${hat ? `<ellipse cx="50" cy="18" rx="22" ry="4.5" fill="#1b1e24"/><path d="M35 18 L39 7 Q50 5 61 7 L65 18 Z" fill="#232730"/>` : ""}
-      ${glasses
-        ? `<rect x="38" y="27" width="10" height="6" rx="2" fill="#101820" stroke="#e4c67a" stroke-width="1.2"/>
-           <rect x="52" y="27" width="10" height="6" rx="2" fill="#101820" stroke="#e4c67a" stroke-width="1.2"/>
-           <line x1="48" y1="30" x2="52" y2="30" stroke="#e4c67a" stroke-width="1.2"/>`
-        : `<circle cx="44" cy="30" r="1.8" fill="#1b1612"/><circle cx="56" cy="30" r="1.8" fill="#1b1612"/>`}
-      <path d="M45 39 Q50 42 55 39" fill="none" stroke="#3a2319" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>`;
+      <rect width="160" height="128" fill="url(#bg_${uid})"/>
+      <rect width="160" height="128" fill="url(#gl_${uid})"/>
+      <polygon points="0,0 44,24 44,98 0,128" fill="${dk}" fill-opacity="0.28"/>
+      <polygon points="160,0 116,24 116,98 160,128" fill="${dk}" fill-opacity="0.28"/>
+      <rect x="44" y="24" width="72" height="74" fill="none" stroke="${dk}" stroke-opacity="0.45" stroke-width="1.4"/>
+      <line x1="0" y1="16" x2="44" y2="30" stroke="${hi}" stroke-opacity="0.28" stroke-width="1.2"/>
+      <line x1="160" y1="16" x2="116" y2="30" stroke="${hi}" stroke-opacity="0.28" stroke-width="1.2"/>
+      <line x1="0" y1="106" x2="44" y2="92" stroke="${dk}" stroke-opacity="0.45" stroke-width="1.5"/>
+      <line x1="160" y1="106" x2="116" y2="92" stroke="${dk}" stroke-opacity="0.45" stroke-width="1.5"/>
+      <rect x="52" y="28" width="24" height="66" fill="${dk}" fill-opacity="0.16" stroke="${dk}" stroke-opacity="0.35" stroke-width="1"/>
+      <rect x="84" y="28" width="24" height="66" fill="${dk}" fill-opacity="0.16" stroke="${dk}" stroke-opacity="0.35" stroke-width="1"/>
+      <line x1="118" y1="54" x2="160" y2="54" stroke="${hi}" stroke-opacity="0.3" stroke-width="2"/>
+      <line x1="118" y1="64" x2="160" y2="66" stroke="${dk}" stroke-opacity="0.45" stroke-width="2"/>`;
+
+    let person = "";
+    if (!isWoman) {
+      const [skin, skinShd, shirt, shirtShd, hair, hairHi] = {
+        red: ["#c77d52", "#914d2c", "#3a120d", "#1e0705", "#1a110e", "#4b352c"],
+        blue: ["#9cb4c9", "#698299", "#183654", "#0c1d30", "#131c26", "#425b75"],
+        assassin: ["#7f8794", "#484e59", "#14161c", "#07080b", "#0a0b0e", "#2d323b"],
+      }[kind] || ["#cbb092", "#96795c", "#4a3c2e", "#292017", "#2c2219", "#5c4a39"];
+
+      person = `
+        <path d="M24,128 C28,94 46,84 80,84 C114,84 132,94 136,128 Z" fill="${shirt}" stroke="#120c0a" stroke-width="2.4"/>
+        <path d="M80,84 C114,84 132,94 136,128 L88,128 C84,108 78,94 80,84 Z" fill="${shirtShd}"/>
+        <path d="M62,85 L80,104 L98,85" fill="none" stroke="#120c0a" stroke-width="2.2"/>
+        <line x1="80" y1="104" x2="80" y2="128" stroke="#120c0a" stroke-width="2"/>
+        <circle cx="80" cy="110" r="1.4" fill="#d8c3a5"/><circle cx="80" cy="120" r="1.4" fill="#d8c3a5"/>
+        <path d="M65,67 L65,91 Q80,101 95,91 L95,67 Z" fill="${skin}" stroke="#120c0a" stroke-width="2"/>
+        <path d="M65,67 L95,67 L95,78 Q78,86 65,78 Z" fill="${skinShd}"/>
+        <path d="M55,44 Q49,44 50,55 Q51,63 57,62" fill="${skinShd}" stroke="#120c0a" stroke-width="2"/>
+        <path d="M105,44 Q111,44 110,55 Q109,63 103,62" fill="${skinShd}" stroke="#120c0a" stroke-width="2"/>
+        <path d="M56,34 C56,16 104,16 104,34 L103,56 C102,68 91,78 80,79 C69,78 58,68 57,56 Z" fill="${skin}" stroke="#120c0a" stroke-width="2.4"/>
+        <path d="M84,26 C96,26 103,33 103,44 L102,56 C101,67 90,77 80,78 L80,68 C89,64 94,55 93,43 C93,35 89,29 84,26 Z" fill="${skinShd}" fill-opacity="0.72"/>
+        <path d="M59,55 C61,68 70,77 80,78 C90,77 99,68 101,55 C96,60 90,62 80,62 C70,62 64,60 59,55 Z" fill="#180d09" fill-opacity="0.28"/>
+        <path d="M55,39 C53,20 65,11 80,11 C95,11 107,20 105,39 C103,28 97,23 89,23 C84,23 82,27 80,27 C78,27 76,23 71,23 C63,23 57,28 55,39 Z" fill="${hair}" stroke="#120c0a" stroke-width="2"/>
+        <path d="M62,19 Q76,13 94,18" fill="none" stroke="${hairHi}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M69,30 Q80,28 91,30" fill="none" stroke="#120c0a" stroke-width="1.1" opacity="0.5"/>
+        <path d="M61,40 L75,42 L77,44" fill="none" stroke="#120c0a" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M99,40 L85,42 L83,44" fill="none" stroke="#120c0a" stroke-width="2.6" stroke-linecap="round"/>
+        ${shades
+          ? `<path d="M59,43 L77,44 L76,52 Q67,55 60,50 Z" fill="#0d1219" stroke="#120c0a" stroke-width="1.8"/><path d="M101,43 L83,44 L84,52 Q93,55 100,50 Z" fill="#0d1219" stroke="#120c0a" stroke-width="1.8"/><line x1="77" y1="45" x2="83" y2="45" stroke="#120c0a" stroke-width="2"/><line x1="63" y1="46" x2="70" y2="49" stroke="#fff" stroke-opacity="0.45" stroke-width="1.6"/>`
+          : `<path d="M62,45 Q69,42 75,45 Q69,48 62,45 Z" fill="#f4f6f8" stroke="#120c0a" stroke-width="1.5"/><circle cx="69" cy="45" r="2.3" fill="#2a1a12"/><circle cx="69" cy="44.5" r="1" fill="#fff"/><path d="M85,45 Q91,42 98,45 Q91,48 85,45 Z" fill="#f4f6f8" stroke="#120c0a" stroke-width="1.5"/><circle cx="91" cy="45" r="2.3" fill="#2a1a12"/><circle cx="91" cy="44.5" r="1" fill="#fff"/>`}
+        <path d="M80,43 L77,56 L83,57" fill="none" stroke="#120c0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M80,44 L83,56 L80,57 Z" fill="${skinShd}" fill-opacity="0.65"/>
+        <path d="M71,65 Q80,68 90,64" fill="none" stroke="#120c0a" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M76,71 Q80,72 84,71" fill="none" stroke="#120c0a" stroke-width="1.4" stroke-linecap="round"/>`;
+    } else {
+      const [skin, skinShd, blazer, blazerShd, top, hair, hairHi] = {
+        red: ["#d38b5d", "#9f5934", "#9e1914", "#5e0c09", "#240706", "#e2cfb4", "#fff4e0"],
+        blue: ["#a8bed1", "#738da3", "#1d4a70", "#0f2a42", "#cde7f8", "#dce9f5", "#ffffff"],
+        assassin: ["#8b93a1", "#545b68", "#181b22", "#0b0d11", "#2f3542", "#11141a", "#454c5c"],
+      }[kind] || ["#d7bca0", "#9e8163", "#5d4834", "#382a1d", "#f0e3cf", "#3b2618", "#75523a"];
+
+      person = `
+        <path d="M51,38 C46,52 46,74 52,88 L108,88 C114,74 114,52 109,38 Z" fill="${hair}" stroke="#120c0a" stroke-width="2.2"/>
+        <path d="M28,128 C33,96 49,87 80,87 C111,87 127,96 132,128 Z" fill="${blazer}" stroke="#120c0a" stroke-width="2.4"/>
+        <path d="M62,88 L80,124 L98,88 Z" fill="${top}" stroke="#120c0a" stroke-width="1.8"/>
+        <polygon points="58,88 67,88 78,120 62,110" fill="${blazerShd}" stroke="#120c0a" stroke-width="1.8"/>
+        <polygon points="102,88 93,88 82,120 98,110" fill="${blazerShd}" stroke="#120c0a" stroke-width="1.8"/>
+        <path d="M69,68 L69,92 Q80,99 91,92 L91,68 Z" fill="${skin}" stroke="#120c0a" stroke-width="2"/>
+        <path d="M69,68 L91,68 L91,77 Q80,83 69,77 Z" fill="${skinShd}" fill-opacity="0.75"/>
+        <path d="M70,88 Q80,95 90,88" fill="none" stroke="#f5d57a" stroke-width="1.4"/><circle cx="80" cy="92" r="1.8" fill="#ffe799"/>
+        <path d="M58,34 C58,17 102,17 102,34 L100,54 C98,66 89,75 80,76 C71,75 62,66 60,54 Z" fill="${skin}" stroke="#120c0a" stroke-width="2.2"/>
+        <path d="M84,26 C95,28 100,36 100,48 C99,61 90,73 80,75 L80,67 C89,62 93,52 92,40 C91,33 88,28 84,26 Z" fill="${skinShd}" fill-opacity="0.6"/>
+        <circle cx="57" cy="56" r="2.2" fill="#f7e2a0" stroke="#120c0a" stroke-width="1.2"/><circle cx="103" cy="56" r="2.2" fill="#f7e2a0" stroke="#120c0a" stroke-width="1.2"/>
+        <path d="M56,42 C54,22 65,12 81,12 C97,12 106,22 104,42 C100,29 94,24 85,23 C73,22 64,28 56,42 Z" fill="${hair}" stroke="#120c0a" stroke-width="2"/>
+        <path d="M62,21 Q78,14 96,21" fill="none" stroke="${hairHi}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M63,39 Q69,36 76,40" fill="none" stroke="#120c0a" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M84,40 Q91,36 97,39" fill="none" stroke="#120c0a" stroke-width="2.1" stroke-linecap="round"/>
+        ${shades
+          ? `<ellipse cx="69" cy="46" rx="9" ry="6.2" fill="#0e2238" stroke="#120c0a" stroke-width="2"/><ellipse cx="91" cy="46" rx="9" ry="6.2" fill="#0e2238" stroke="#120c0a" stroke-width="2"/><line x1="78" y1="45" x2="82" y2="45" stroke="#120c0a" stroke-width="2"/><path d="M63,43 L70,48 M85,43 L92,48" stroke="#99d6ff" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>`
+          : `<path d="M63,45 Q69,41 76,45 Q69,49 63,45 Z" fill="#f7f8fa" stroke="#120c0a" stroke-width="1.7"/><circle cx="69.5" cy="45" r="2.2" fill="#1c3548"/><circle cx="69" cy="44.3" r="0.9" fill="#fff"/><path d="M84,45 Q91,41 97,45 Q91,49 84,45 Z" fill="#f7f8fa" stroke="#120c0a" stroke-width="1.7"/><circle cx="90.5" cy="45" r="2.2" fill="#1c3548"/><circle cx="90" cy="44.3" r="0.9" fill="#fff"/>`}
+        <path d="M80,43 L78,55 L82,56" fill="none" stroke="#120c0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M72,63 Q80,66 88,63 Q84,68 80,68 Q76,68 72,63 Z" fill="#a83b36" stroke="#120c0a" stroke-width="1.4"/>
+        <path d="M73,63 Q80,64.5 87,63" fill="none" stroke="#120c0a" stroke-width="1.3"/>`;
+    }
+    return `<svg viewBox="0 0 160 128" preserveAspectRatio="xMidYMid slice" class="cn-art">${hall}${person}</svg>`;
   }
 
   const css = `
