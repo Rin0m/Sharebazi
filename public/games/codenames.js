@@ -213,9 +213,7 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
         ])}
         <label>${t("cn_yourRole")}</label>
         ${seg("role", [["master", t("cn_master")], ["auto", t("cn_auto")], ["agent", t("cn_agent")]])}
-        <div class="tp-teams">${teamBox("red")}${teamBox("blue")}</div>
-        ${autos.length ? `<p style="margin:10px 0 0;font-size:13px">${t("cn_autoList")} ${autos.map((p) => `<span class="chip" style="cursor:default">${esc(p.name)}</span>`).join(" ")}</p>` : ""}
-        <p class="muted" style="margin:8px 0 0">${t("cn_autoHint")}</p></div>`;
+        <div class="tp-teams">${teamBox("red")}${teamBox("blue")}</div></div>`;
       box.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
         c.haptic();
         setPref({ ...mine, [b.dataset.k]: b.dataset.v });
