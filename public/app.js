@@ -829,6 +829,13 @@ $("#btn-invite").onclick = async () => {
   if (tg?.openTelegramLink && tg.initData) return tg.openTelegramLink(share);
   try { await navigator.clipboard.writeText(link); toast(t("copied")); } catch { prompt("Link:", link); }
 };
+$("#btn-open-browser")?.addEventListener("click", () => {
+  haptic();
+  const target = room?.code ? `${location.origin}/?room=${encodeURIComponent(room.code)}` : `${location.origin}/`;
+  closePopovers();
+  if (tg?.openLink) tg.openLink(target, { try_instant_view: false });
+  else window.open(target, "_blank", "noopener");
+});
 
 // ── Stats, Scoreboard & Leaderboards ──
 function renderRankRows(entries) {
