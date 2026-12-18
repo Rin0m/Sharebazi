@@ -138,17 +138,23 @@ function renderThemeMenu() {
   el.querySelectorAll("button").forEach((b) => (b.onclick = () => { applyTheme(b.dataset.theme); el.classList.add("hidden"); }));
 }
 
+let langFlashTimer = null;
 const closePopovers = () => {
   $("#themes")?.classList.add("hidden");
   $("#room-drawer")?.classList.add("hidden");
   $("#brandBtn")?.setAttribute("aria-expanded", "false");
+  $("#brandBtn")?.classList.remove("is-open");
+  $("#themeBtn")?.classList.remove("is-open");
 };
 
 $("#themeBtn").onclick = (e) => {
   e.stopPropagation();
   const wasHidden = $("#themes").classList.contains("hidden");
   closePopovers();
-  if (wasHidden) $("#themes").classList.remove("hidden");
+  if (wasHidden) {
+    $("#themes").classList.remove("hidden");
+    $("#themeBtn")?.classList.add("is-open");
+  }
 };
 $("#brandBtn").onclick = (e) => {
   e.stopPropagation();
@@ -158,6 +164,7 @@ $("#brandBtn").onclick = (e) => {
   if (wasHidden) {
     drawer.classList.remove("hidden");
     $("#brandBtn").setAttribute("aria-expanded", "true");
+    $("#brandBtn").classList.add("is-open");
   }
 };
 $("#modeBtn")?.addEventListener("click", () => {
@@ -168,14 +175,25 @@ document.addEventListener("click", (e) => {
   if (!$("#themes").contains(e.target) && !$("#room-drawer").contains(e.target)) closePopovers();
 });
 
+// Sanftes, spürbares Touch-Feedback auf allen Buttons
+document.addEventListener("pointerdown", (e) => {
+  const btn = e.target.closest("button, .gcard, summary");
+  if (!btn || btn.disabled) return;
+  btn.classList.remove("soft-tap");
+  void btn.offsetWidth;
+  btn.classList.add("soft-tap");
+  clearTimeout(btn._tapTimer);
+  btn._tapTimer = setTimeout(() => btn.classList.remove("soft-tap"), 280);
+}, { passive: true });
+
 const LANG_ORDER = ["fa", "de", "en"];
 const LANG_SHORT = { fa: "فا", de: "DE", en: "EN" };
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  const lb = $("#langBtn");
-  if (lb) lb.textContent = "🌐 " + (LANG_SHORT[lang] || lang.toUpperCase());
+  const ll = $("#lang-label");
+  if (ll) ll.textContent = LANG_SHORT[lang] || lang.toUpperCase();
   renderThemeMenu();
   if (room) renderRoom();
   renderStats();
@@ -186,6 +204,12 @@ $("#langBtn")?.addEventListener("click", () => {
   lang = LANG_ORDER[(LANG_ORDER.indexOf(lang) + 1) % LANG_ORDER.length];
   store.set("lang", lang);
   applyLang();
+  const lb = $("#langBtn");
+  if (lb) {
+    lb.classList.add("is-open");
+    clearTimeout(langFlashTimer);
+    langFlashTimer = setTimeout(() => lb.classList.remove("is-open"), 2000);
+  }
 });
 
 // ── Hilfsfunktionen ──
@@ -214,21 +238,23 @@ let starRaf = null;
 let stars = [];
 let starMotes = [];
 
-function drawGlowingStar5(g, cx, cy, outerR, rot, alpha) {
+function drawGlowingStar5(g, cx, cy, outerR, rot, alpha, gold = false) {
   if (alpha <= 0.01) return;
   const innerR = outerR * 0.4;
   // Sanftes inneres Strahlen / Halo
-  const haloR = outerR * 3.4;
+  const haloR = outerR * (gold ? 3.8 : 3.4);
   const grad = g.createRadialGradient(cx, cy, 0, cx, cy, haloR);
-  grad.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.95).toFixed(3)})`);
-  grad.addColorStop(0.28, `rgba(245, 250, 255, ${(alpha * 0.36).toFixed(3)})`);
-  grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+  const coreCol = gold ? "255, 224, 38" : "255, 255, 255";
+  const midCol = gold ? "255, 190, 12" : "245, 250, 255";
+  grad.addColorStop(0, `rgba(${coreCol}, ${(alpha * 0.96).toFixed(3)})`);
+  grad.addColorStop(0.3, `rgba(${midCol}, ${(alpha * 0.45).toFixed(3)})`);
+  grad.addColorStop(1, `rgba(${midCol}, 0)`);
   g.fillStyle = grad;
   g.beginPath();
   g.arc(cx, cy, haloR, 0, Math.PI * 2);
   g.fill();
 
-  // Fünfeckiger (5-zackiger) hellweißer Stern
+  // Fünfeckiger (5-zackiger) Stern
   g.save();
   g.translate(cx, cy);
   g.rotate(rot);
@@ -241,7 +267,7 @@ function drawGlowingStar5(g, cx, cy, outerR, rot, alpha) {
     else g.lineTo(x, y);
   }
   g.closePath();
-  g.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha).toFixed(3)})`;
+  g.fillStyle = `rgba(${gold ? "255, 234, 68" : "255, 255, 255"}, ${Math.min(1, alpha).toFixed(3)})`;
   g.fill();
   g.restore();
 }
@@ -364,6 +390,169 @@ function stopStarfield() {
   try { tg?.setHeaderColor?.(th.dark); tg?.setBackgroundColor?.(th.field); } catch {}
 }
 
+// ── Aladdin auf fliegendem Teppich (Sieges-Animation für alle Spiele) ──
+const aladdinImg = new Image();
+aladdinImg.src = "art/aladdin-carpet.png";
+let winCelRaf = null;
+
+function playAladdinCelebration(points = 0) {
+  const wrap = $("#win-celebration");
+  const canvas = $("#win-carpet-canvas");
+  const banner = $("#win-banner");
+  if (!wrap || !canvas || !banner) return;
+  if (winCelRaf) { cancelAnimationFrame(winCelRaf); winCelRaf = null; }
+
+  $("#win-hero-title").textContent = t("winHeroTitle");
+  $("#win-hero-sub").textContent = points > 0 ? t("winHeroSub", { pts: nf(points) }) : t("winHeroSubNoPts");
+  banner.classList.remove("show");
+  wrap.classList.remove("hidden");
+  try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch { haptic("medium"); }
+
+  const g = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const resize = () => {
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const TOTAL_MS = 10000;
+  const FLY_IN_MS = 1800;
+  const HOVER_END_MS = 8200;
+  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInQuad = (x) => x * x;
+
+  const trailStars = [];
+  let spawnAcc = 0;
+  const t0 = performance.now();
+  let last = t0;
+  let bannerShown = false;
+
+  const spawnBehindStar = (cx, cy, cw, ch, vxBase) => {
+    // Alle Sterne hinter & unter dem Teppich sind leuchtend gelb und fallen sanft nach unten
+    const backX = cx - cw * (0.12 + Math.random() * 0.36);
+    const backY = cy + ch * (0.14 + Math.random() * 0.28);
+    trailStars.push({
+      x: backX,
+      y: backY,
+      vx: vxBase - 16 - Math.random() * 40,
+      vy: 36 + Math.random() * 58,
+      r: 3.0 + Math.random() * 4.0,
+      rot: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 3.0,
+      twinkle: Math.random() * Math.PI * 2,
+      born: performance.now(),
+      life: 1400 + Math.random() * 1000,
+      gold: true,
+    });
+  };
+
+  const cleanup = () => {
+    if (winCelRaf) { cancelAnimationFrame(winCelRaf); winCelRaf = null; }
+    window.removeEventListener("resize", resize);
+    banner.classList.remove("show");
+    wrap.classList.add("hidden");
+  };
+
+  const tick = (now) => {
+    const elapsed = now - t0;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    if (elapsed >= TOTAL_MS && trailStars.length === 0) return cleanup();
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, vw, vh);
+
+    const aspect = aladdinImg.naturalWidth && aladdinImg.naturalHeight ? aladdinImg.naturalHeight / aladdinImg.naturalWidth : 0.62;
+    const drawW = Math.min(205, Math.max(150, vw * 0.50));
+    const drawH = drawW * aspect;
+    const hoverX = vw * 0.5;
+    const hoverY = Math.max(105, Math.min(vh * 0.25, vh - drawH - 130));
+
+    let cx = hoverX, cy = hoverY, tilt = 0, scale = 1, activeFlight = true, vxTrail = -10;
+    if (elapsed < FLY_IN_MS) {
+      const p = easeOutCubic(elapsed / FLY_IN_MS);
+      const sx = -drawW * 0.55, sy = vh * 0.74;
+      cx = sx + (hoverX - sx) * p;
+      cy = sy + (hoverY - sy) * p - Math.sin(p * Math.PI) * 55;
+      tilt = -0.14 * (1 - p) + 0.02 * p;
+      scale = 0.78 + 0.22 * p;
+      vxTrail = -55;
+    } else if (elapsed < HOVER_END_MS) {
+      const ht = (elapsed - FLY_IN_MS) / 1000;
+      cx = hoverX + Math.sin(ht * 1.3) * 10;
+      cy = hoverY + Math.sin(ht * 2.6) * 8;
+      tilt = Math.cos(ht * 1.9) * 0.032;
+      if (elapsed > 1400 && !bannerShown) {
+        bannerShown = true;
+        banner.style.top = Math.round(Math.min(vh * 0.50, hoverY + drawH * 0.52)) + "px";
+        banner.classList.add("show");
+      }
+      if (elapsed > HOVER_END_MS - 450) banner.classList.remove("show");
+    } else if (elapsed < TOTAL_MS) {
+      const p = easeInQuad((elapsed - HOVER_END_MS) / (TOTAL_MS - HOVER_END_MS));
+      const ex = vw + drawW * 0.65, ey = Math.max(30, hoverY - vh * 0.22);
+      cx = hoverX + (ex - hoverX) * p;
+      cy = hoverY + (ey - hoverY) * p;
+      tilt = -0.18 * p;
+      scale = 1 - 0.14 * p;
+      vxTrail = -75;
+    } else {
+      activeFlight = false;
+    }
+
+    // Sterne hinter dem Teppich erzeugen & zuerst zeichnen (liegen hinter Aladdin/Teppich)
+    if (activeFlight && elapsed < TOTAL_MS - 350) {
+      spawnAcc += dt * (elapsed < FLY_IN_MS || elapsed > HOVER_END_MS ? 38 : 22);
+      while (spawnAcc >= 1) {
+        spawnBehindStar(cx, cy, drawW * scale, drawH * scale, vxTrail);
+        spawnAcc -= 1;
+      }
+    }
+
+    for (let i = trailStars.length - 1; i >= 0; i--) {
+      const s = trailStars[i];
+      const age = now - s.born;
+      if (age >= s.life || s.y > vh + 20) { trailStars.splice(i, 1); continue; }
+      const lp = age / s.life;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 42 * dt; // fallen nach unten ab
+      s.vx *= (1 - 0.45 * dt);
+      s.rot += s.spin * dt;
+      const tw = 0.6 + 0.4 * Math.sin(now * 0.008 + s.twinkle);
+      const fade = lp < 0.12 ? lp / 0.12 : lp > 0.65 ? (1 - lp) / 0.35 : 1;
+      drawGlowingStar5(g, s.x, s.y, s.r * (1 - lp * 0.25), s.rot, Math.max(0, fade * tw), s.gold);
+    }
+
+    // Goldener Schimmer direkt hinter dem Teppich + Aladdin-Teppich zeichnen
+    if (activeFlight && aladdinImg.complete && aladdinImg.naturalWidth > 0) {
+      const auraR = drawW * 0.56 * scale;
+      const aura = g.createRadialGradient(cx, cy + drawH * 0.08, 0, cx, cy + drawH * 0.08, auraR);
+      aura.addColorStop(0, "rgba(255, 212, 102, 0.32)");
+      aura.addColorStop(0.55, "rgba(130, 72, 200, 0.12)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(cx, cy + drawH * 0.08, auraR, 0, Math.PI * 2);
+      g.fill();
+
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(tilt);
+      g.scale(scale, scale);
+      g.drawImage(aladdinImg, -drawW / 2, -drawH / 2, drawW, drawH);
+      g.restore();
+    }
+
+    winCelRaf = requestAnimationFrame(tick);
+  };
+  winCelRaf = requestAnimationFrame(tick);
+}
+
 // ── Jedes Öffnen: Zufälliges Spiel-Motiv mit echt lebendiger Szene ──
 const BANNER_GAMES = ["chess", "codebreaker", "sudoku", "backgammon", "ludo", "codenames", "cards", "draw", "spy", "mafia", "esmfamil"];
 const prevBannerGame = store.get("lastBannerGame");
@@ -450,6 +639,7 @@ socket.on("stats", (data) => {
   renderStats();
 });
 socket.on("game:event", (ev) => GAME_UI[room?.game]?.onEvent?.(ev, ctx()));
+socket.on("win:celebrate", ({ points } = {}) => playAladdinCelebration(points));
 socket.on("notice", (key) => toast(t(key)));
 
 function handle(res) {

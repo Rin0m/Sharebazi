@@ -13,13 +13,13 @@
 <header>
   <button id="brandBtn" class="brand-btn" type="button" aria-expanded="false">
     <i></i>
-    <span data-i18n="appTitle">شهربازی</span>
-    <span id="brand-count" class="brand-badge hidden"></span>
-    <span class="brand-caret">▾</span>
+    <span class="hdr-label" data-i18n="appTitle">شهربازی</span>
+    <span id="brand-count" class="brand-badge hdr-extra hidden"></span>
+    <span class="brand-caret hdr-extra">▾</span>
   </button>
   <div class="tools">
-    <button id="themeBtn" type="button">🎨 <span data-i18n="design"></span></button>
-    <button id="langBtn" class="icon-btn" type="button">🌐 فا</button>
+    <button id="themeBtn" type="button">🎨<span class="hdr-label" data-i18n="design"></span></button>
+    <button id="langBtn" class="icon-btn" type="button">🌐<span id="lang-label" class="hdr-label">فا</span></button>
     <button id="modeBtn" class="icon-btn" type="button" title="Dark / Light">🌙</button>
   </div>
   <div id="themes" class="hidden"></div>
@@ -152,6 +152,14 @@
     <div class="center"><button class="btn sec hidden" id="btn-lobby" data-i18n="backToLobby"></button></div>
   </section>
 </main>
+
+<div id="win-celebration" class="hidden" aria-hidden="true">
+  <canvas id="win-carpet-canvas"></canvas>
+  <div id="win-banner" class="win-banner">
+    <div id="win-hero-title" class="win-hero-title"></div>
+    <div id="win-hero-sub" class="win-hero-sub"></div>
+  </div>
+</div>
 
 <div id="toast" class="toast hidden"></div>
 
