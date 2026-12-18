@@ -196,10 +196,10 @@ function extractOutcome(gameId, state) {
 }
 
 function maybeRecordOutcome(room) {
-  if (!room || room.status !== "playing" || room.isDemo || !room.state) return false;
+  if (!room || room.status !== "playing" || room.isDemo || !room.state) return null;
   const out = extractOutcome(room.game, room.state);
-  if (!out) return false;
-  if (room.scoredKey === out.key) return false;
+  if (!out) return null;
+  if (room.scoredKey === out.key) return null;
   room.scoredKey = out.key;
 
   const month = currentMonth();
@@ -241,7 +241,7 @@ function maybeRecordOutcome(room) {
     rs.played += 1;
   }
   saveStats();
-  return true;
+  return out.deltas;
 }
 
 const app = express();
@@ -456,6 +456,9 @@ function broadcast(room) {
   if (room.status === "playing") {
     for (const p of room.players) {
       io.to("u:" + p.id).emit("game", { view: GAMES[room.game].view(room.state, p.id), now: Date.now() });
+      if (scored?.[p.id]?.won > 0) {
+        io.to("u:" + p.id).emit("win:celebrate", { game: room.game, points: scored[p.id].points || 0 });
+      }
     }
   }
   if (scored) {
