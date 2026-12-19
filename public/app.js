@@ -56,6 +56,15 @@ function starPath(cx, cy, ro, ri, n) {
   }
   return d + "Z";
 }
+function makeMedalSvg(th, bg) {
+  return svg(200, 200,
+    `<path d="${starPath(100, 100, 98, 84, 16)}" fill="${th.dark}"/>` +
+    `<circle cx="100" cy="100" r="80" fill="${th.gold}"/><circle cx="100" cy="100" r="76" fill="${th.cream}"/>` +
+    `<g opacity=".35">${rosette(100, 100, 72, 12, th.gold, th.cream)}</g>` +
+    `<circle cx="100" cy="100" r="54" fill="${bg}" stroke="${th.gold}" stroke-width="3"/>`);
+}
+const BRAND_MEDAL = svgUrl(makeMedalSvg(THEMES[0], THEMES[0].accent));
+
 function buildOrnaments(th) {
   const pattern = svg(90, 90,
     `<g opacity=".22">${rosette(45, 45, 13, 8, th.gold, th.cream)}</g>` +
@@ -69,17 +78,12 @@ function buildOrnaments(th) {
   const corner = (rot) => svgUrl(svg(56, 56,
     `<g transform="rotate(${rot} 28 28)"><path d="M0 0 H50 Q30 8 22 22 Q8 30 0 50Z" fill="${th.dark}" opacity=".9"/>` +
     `<path d="M0 0 H38 Q24 6 18 18 Q6 24 0 38Z" fill="${th.cream}"/>` + rosette(11, 11, 12, 6, th.accent, th.gold) + `</g>`));
-  const medal = (bg) => svg(200, 200,
-    `<path d="${starPath(100, 100, 98, 84, 16)}" fill="${th.dark}"/>` +
-    `<circle cx="100" cy="100" r="80" fill="${th.gold}"/><circle cx="100" cy="100" r="76" fill="${th.cream}"/>` +
-    `<g opacity=".35">${rosette(100, 100, 72, 12, th.gold, th.cream)}</g>` +
-    `<circle cx="100" cy="100" r="54" fill="${bg}" stroke="${th.gold}" stroke-width="3"/>`);
   return {
     "--pattern": svgUrl(pattern),
     "--strip": svgUrl(strip),
     "--corners": [corner(0), corner(90), corner(-90), corner(180)].join(","),
-    "--medal": svgUrl(medal(th.accent)),
-    "--medal-big": svgUrl(medal(th.paper)),
+    "--medal": svgUrl(makeMedalSvg(th, th.accent)),
+    "--medal-big": svgUrl(makeMedalSvg(th, th.paper)),
   };
 }
 
@@ -98,6 +102,7 @@ function applyTheme(id) {
   }
   const root = document.documentElement;
   const r = root.style;
+  r.setProperty("--brand-medal", BRAND_MEDAL);
 
   if (th.modern) {
     root.dataset.style = "modern";
@@ -398,12 +403,9 @@ let winCelRaf = null;
 function playAladdinCelebration() {
   const wrap = $("#win-celebration");
   const canvas = $("#win-carpet-canvas");
-  const banner = $("#win-banner");
-  if (!wrap || !canvas || !banner) return;
+  if (!wrap || !canvas) return;
   if (winCelRaf) { cancelAnimationFrame(winCelRaf); winCelRaf = null; }
 
-  $("#win-hero-title").textContent = t("winHeroTitle");
-  banner.classList.remove("show");
   wrap.classList.remove("hidden");
   try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch { haptic("medium"); }
 
@@ -447,7 +449,6 @@ function playAladdinCelebration() {
   const cleanup = () => {
     if (winCelRaf) { cancelAnimationFrame(winCelRaf); winCelRaf = null; }
     window.removeEventListener("resize", resize);
-    banner.classList.remove("show");
     wrap.classList.add("hidden");
   };
 
@@ -511,17 +512,6 @@ function playAladdinCelebration() {
         spawnBehindStar(flight.x, flight.y, drawW * flight.scale, drawH * flight.scale, flight.dir);
         spawnAcc -= 1;
       }
-
-      const onScreen = flight.x > vw * 0.06 && flight.x < vw * 0.94;
-      banner.classList.toggle("show", onScreen);
-      if (onScreen) {
-        const bx = Math.max(85, Math.min(vw - 85, flight.x));
-        const by = Math.max(60, Math.min(vh - 64, flight.y + drawH * flight.scale * 0.50));
-        banner.style.left = Math.round(bx) + "px";
-        banner.style.top = Math.round(by) + "px";
-      }
-    } else {
-      banner.classList.remove("show");
     }
 
     // Alle gelben Sterne hinter Aladdin/Teppich zeichnen
