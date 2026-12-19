@@ -231,11 +231,12 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
     .cn-mem { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
     .cn-mem div { border:2px solid var(--line); border-inline-end:5px solid var(--tc); border-radius:10px; padding:8px 10px; background:#fffdf7; font-size:13px; }
     .cn-mem b { display:block; font-size:15px; margin-bottom:4px; }
+    .cn-btnrow { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px; margin-top:10px; }
+    .cn-btnrow .btn { width:100%; min-width:0; padding:10px 8px; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .cn-hrow { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dotted var(--line); font-size:13px; }`;
   document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
 
   let lastKey = null, banner = null, bannerTimer = null, clueCount = 1;
-  const openSec = { mem: false };
   function notify(text, color) {
     banner = { text, color };
     clearTimeout(bannerTimer);
@@ -330,10 +331,8 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
         ${teamCol("red")}
       </div>`;
 
-      // ── Hinweis-Kasten (nach abgesetztem Hinweis ausblenden, da bereits im Protokoll oben sichtbar) ──
-      if (s.result) {
-        h += `<div class="result" style="color:${COL[s.result.winner]}">${t("cn_win", { a: tn(s.result.winner) })} ${s.result.reason === "assassin" ? t("cn_assassin") : ""}</div>`;
-      } else if (s.phase !== "guess" || !s.clue) {
+      // ── Hinweis-Kasten (nach Abgabe und bei Spielende ausgeblendet; Abstand über .cn-topgrid bleibt erhalten) ──
+      if (!s.result && (s.phase !== "guess" || !s.clue)) {
         const tc = COL[s.turn];
         h += `<div class="cn-panel" style="--tc:${tc}">`;
         if (s.amMaster && s.myTeam === s.turn) {
@@ -364,14 +363,15 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
           ${inner}
           ${marks.length && !rev ? `<span class="who">${marks.map((p) => esc(nameOf(p))).join("، ")} ✓</span>` : ""}</button>`;
       }).join("") + `</div>`;
-      if (canGuess) h += `<p class="center muted" style="margin:8px 0 0">${t("cn_tapHint")}</p><div class="row" style="margin-top:8px"><button class="btn sec" data-a="pass">${t("cn_pass")}</button></div>`;
+      if (canGuess) h += `<p class="center muted" style="margin:8px 0 0">${t("cn_tapHint")}</p>`;
 
-      // ── Unten: Rundenzeit, Teams ──
+      // ── Unten: Rundenzeit, Buttons nebeneinander (Zug beenden / Zurück zum Tisch / Nochmal) ──
       if (s.endsAt && !s.result) h += `<div class="cn-sec cn-time" style="--tc:${COL[s.turn]}"><span>${t("cn_roundTime")} · ${t("cn_team", { a: tn(s.turn) })}</span><span data-cn-ends="${s.endsAt}">⏱ ${fmt(countdown(s.endsAt))}</span></div>`;
-      h += `<details class="cn-sec" data-sec="mem" ${openSec.mem ? "open" : ""}><summary>${t("cn_members")}</summary><div class="cn-mem">` + ["red", "blue"].map((tm) =>
-        `<div style="--tc:${COL[tm]}"><b style="color:${COL[tm]}">${t("cn_team", { a: tn(tm) })}${s.myTeam === tm ? " | " + t("cn_yourTeam") : ""}</b>
-          ${t("cn_captain")}: ${esc(nameOf(s.spymaster[tm]))}<br><span class="muted">${t("cn_agents")}: ${s.teams[tm].filter((p) => p !== s.spymaster[tm]).map((p) => esc(nameOf(p))).join("، ") || "–"}</span></div>`).join("") + `</div></details>`;
-      if (s.result && c.isHost) h += `<div class="row" style="margin-top:12px"><button class="btn" data-a="again">${t("rematch")}</button></div>`;
+      const bottomBtns = [];
+      if (canGuess) bottomBtns.push(`<button class="btn sec" data-a="pass">${t("cn_pass")}</button>`);
+      if (c.canBackToLobby) bottomBtns.push(`<button class="btn sec" data-a="lobby">${t("backToLobby")}</button>`);
+      if (s.result && c.isHost) bottomBtns.push(`<button class="btn" data-a="again">${t("rematch")}</button>`);
+      if (bottomBtns.length) h += `<div class="cn-btnrow">${bottomBtns.join("")}</div>`;
 
       const typed = area.querySelector("#cn-word")?.value;
       area.innerHTML = h;
@@ -382,7 +382,7 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
         if (b.dataset.mine === "1") c.act({ type: "guess", index: +b.dataset.i });
         else c.act({ type: "mark", index: +b.dataset.i });
       }));
-      area.querySelectorAll("details.cn-sec").forEach((d) => d.addEventListener("toggle", () => (openSec[d.dataset.sec] = d.open)));
+      area.querySelector('[data-a="lobby"]')?.addEventListener("click", c.toLobby);
       area.querySelector('[data-a="pass"]')?.addEventListener("click", () => c.act({ type: "pass" }));
       area.querySelector('[data-a="again"]')?.addEventListener("click", c.restart);
       area.querySelector("#cn-send")?.addEventListener("click", () =>
