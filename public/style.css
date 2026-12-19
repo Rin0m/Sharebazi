@@ -815,8 +815,22 @@ html[data-style="modern"] .gcard.selected b { color: var(--mint); }
 .gd-cap { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .gd-desc { margin: 0 0 12px; }
 .gd-start { width: 100%; padding: 12px 16px; font-size: 16px; }
-.gd-need { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
-.gd-sub-actions { display: flex; gap: 8px; margin-top: 10px; }
+.home-create-row { margin-top: 22px; }
+.home-join-row { margin-top: 34px; }
+#input-code { padding: 10px 9px; }
+#input-code::placeholder {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--muted);
+  opacity: 0.9;
+}
+html[dir="rtl"] #input-code::placeholder { direction: rtl; text-align: right; }
+html.classic:not(.in-game) #input-code::placeholder { color: rgba(28, 38, 69, 0.72); }
+html[data-style="modern"][data-mode="dark"] #input-code::placeholder { color: rgba(237, 244, 247, 0.55); }
+
+.gd-sub-actions { display: flex; gap: 8px; margin-top: 48px; }
+#wait-host:not(.hidden) + .gd-sub-actions { margin-top: 14px; }
 .gd-sub-actions .btn { flex: 0 0 auto; font-size: 13px; padding: 8px 14px; }
 
 /* ───── Segmented Controls & Chips ───── */
