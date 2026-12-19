@@ -79,6 +79,7 @@ export const codenames = {
       turnSeconds: [0, 120, 180, 300].includes(Number(opts.turnSeconds)) ? Number(opts.turnSeconds) : 180,
       endsAt: null,
       marks: {}, // Vorschläge: Kartenindex → [Spieler]
+      markOrder: {}, // Auswahlreihenfolge pro Spieler (für FIFO bei Limit)
     };
   },
 
@@ -113,9 +114,22 @@ export const codenames = {
       if (team !== s.turn || (isMaster && s.teams[team].length > 1) || s.phase !== "guess") throw new Error("notYourTurn");
       const i = Number(d.index);
       if (!(i >= 0 && i < 25) || s.revealed[i]) throw new Error("invalid");
-      const had = (s.marks[i] || []).includes(pid);
-      for (const k of Object.keys(s.marks)) s.marks[k] = s.marks[k].filter((p) => p !== pid); // nur ein Vorschlag pro Spieler
-      if (!had) (s.marks[i] ||= []).push(pid);
+      s.markOrder ||= {};
+      const ord = (s.markOrder[pid] ||= []).filter((k) => !s.revealed[k] && (s.marks[k] || []).includes(pid));
+      if (!ord.includes(i)) {
+        // Bis zu clue.count Wörter gleichzeitig markierbar (bei 0/unbegrenzt bzw. Bonuswurf entsprechend clue.left)
+        const maxMarks = Math.max(1, s.clue?.count > 0 ? Math.min(s.clue.count, s.clue.left) : (s.clue?.left || 1));
+        while (ord.length >= maxMarks) {
+          const drop = ord.shift();
+          if (s.marks[drop]) {
+            s.marks[drop] = s.marks[drop].filter((p) => p !== pid);
+            if (!s.marks[drop].length) delete s.marks[drop];
+          }
+        }
+        ord.push(i);
+        (s.marks[i] ||= []).push(pid);
+      }
+      s.markOrder[pid] = ord;
       return s;
     }
     if (d.type === "guess") {
@@ -124,6 +138,9 @@ export const codenames = {
       if (!(i >= 0 && i < 25) || s.revealed[i]) throw new Error("invalid");
       s.revealed[i] = true;
       delete s.marks[i];
+      if (s.markOrder) {
+        for (const p of Object.keys(s.markOrder)) s.markOrder[p] = s.markOrder[p].filter((k) => k !== i);
+      }
       const color = s.key[i];
       s.log.push({ kind: "guess", team, by: pid, word: s.words[i], color });
       const leftOf = (tm) => s.key.filter((k, j) => k === tm && !s.revealed[j]).length;
@@ -149,6 +166,7 @@ export const codenames = {
     s.phase = "clue";
     s.clue = null;
     s.marks = {};
+    s.markOrder = {};
     s.endsAt = s.turnSeconds ? Date.now() + s.turnSeconds * 1000 : null;
   },
 
