@@ -235,7 +235,7 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
   document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
 
   let lastKey = null, banner = null, bannerTimer = null, clueCount = 1;
-  const openSec = { hist: false, mem: false };
+  const openSec = { mem: false };
   function notify(text, color) {
     banner = { text, color };
     clearTimeout(bannerTimer);
@@ -330,17 +330,13 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
         ${teamCol("red")}
       </div>`;
 
-      // ── Hinweis-Kasten ──
+      // ── Hinweis-Kasten (nach abgesetztem Hinweis ausblenden, da bereits im Protokoll oben sichtbar) ──
       if (s.result) {
         h += `<div class="result" style="color:${COL[s.result.winner]}">${t("cn_win", { a: tn(s.result.winner) })} ${s.result.reason === "assassin" ? t("cn_assassin") : ""}</div>`;
-      } else {
+      } else if (s.phase !== "guess" || !s.clue) {
         const tc = COL[s.turn];
         h += `<div class="cn-panel" style="--tc:${tc}">`;
-        if (s.phase === "guess" && s.clue) {
-          const left = s.clue.left >= 99 ? t("cn_unlimited") : s.clue.left;
-          h += `<h3>${t("cn_clueOf", { a: tn(s.turn) })}<span class="cn-chip">${esc(s.clue.word)} (${s.clue.count})<i>${s.clue.count}</i></span></h3>
-            <p>${t("cn_guessing", { a: tn(s.turn), b: left })}</p>`;
-        } else if (s.amMaster && s.myTeam === s.turn) {
+        if (s.amMaster && s.myTeam === s.turn) {
           h += `<div class="cn-cluebar" style="--tc:${tc};margin-top:0">
               <input id="cn-word" placeholder="${t("cn_clueWord")}" maxlength="30">
               <button class="cn-send-btn" id="cn-send" style="background:${tc}">${t("cn_send")} (${clueCount})</button>
@@ -370,12 +366,8 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
       }).join("") + `</div>`;
       if (canGuess) h += `<p class="center muted" style="margin:8px 0 0">${t("cn_tapHint")}</p><div class="row" style="margin-top:8px"><button class="btn sec" data-a="pass">${t("cn_pass")}</button></div>`;
 
-      // ── Unten: Rundenzeit, Verlauf, Teams ──
+      // ── Unten: Rundenzeit, Teams ──
       if (s.endsAt && !s.result) h += `<div class="cn-sec cn-time" style="--tc:${COL[s.turn]}"><span>${t("cn_roundTime")} · ${t("cn_team", { a: tn(s.turn) })}</span><span data-cn-ends="${s.endsAt}">⏱ ${fmt(countdown(s.endsAt))}</span></div>`;
-      const clues = s.log.filter((e) => e.kind === "clue");
-      h += `<details class="cn-sec" data-sec="hist" ${openSec.hist ? "open" : ""}><summary>${t("cn_history", { a: clues.length })}</summary>` +
-        (clues.length ? [...clues].reverse().map((e) => `<div class="cn-hrow"><span style="color:${COL[e.team]};font-weight:bold">${SYM[e.team]} ${esc(e.word)} (${e.count})</span><span class="muted">${esc(nameOf(e.by))}</span></div>`).join("") : `<p class="muted">–</p>`) +
-        `</details>`;
       h += `<details class="cn-sec" data-sec="mem" ${openSec.mem ? "open" : ""}><summary>${t("cn_members")}</summary><div class="cn-mem">` + ["red", "blue"].map((tm) =>
         `<div style="--tc:${COL[tm]}"><b style="color:${COL[tm]}">${t("cn_team", { a: tn(tm) })}${s.myTeam === tm ? " | " + t("cn_yourTeam") : ""}</b>
           ${t("cn_captain")}: ${esc(nameOf(s.spymaster[tm]))}<br><span class="muted">${t("cn_agents")}: ${s.teams[tm].filter((p) => p !== s.spymaster[tm]).map((p) => esc(nameOf(p))).join("، ") || "–"}</span></div>`).join("") + `</div></details>`;
