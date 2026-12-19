@@ -87,13 +87,14 @@ function buildOrnaments(th) {
   };
 }
 
+const DEFAULT_THEME = "classic";
 let themeId = store.get("theme");
-if (!THEMES.some((x) => x.id === themeId)) themeId = "tabriz";
+if (!THEMES.some((x) => x.id === themeId)) themeId = DEFAULT_THEME;
 let lastLightTheme = store.get("lastLightTheme");
-if (!THEMES.some((x) => x.id === lastLightTheme && x.modern !== "dark")) lastLightTheme = "tabriz";
+if (!THEMES.some((x) => x.id === lastLightTheme && x.modern !== "dark")) lastLightTheme = DEFAULT_THEME;
 
 function applyTheme(id) {
-  const th = THEMES.find((x) => x.id === id) || THEMES[0];
+  const th = THEMES.find((x) => x.id === id) || THEMES.find((x) => x.id === DEFAULT_THEME) || THEMES[0];
   themeId = th.id;
   store.set("theme", th.id);
   if (th.modern !== "dark") {
@@ -101,6 +102,7 @@ function applyTheme(id) {
     store.set("lastLightTheme", th.id);
   }
   const root = document.documentElement;
+  root.dataset.theme = th.id;
   const r = root.style;
   r.setProperty("--brand-medal", BRAND_MEDAL);
 
@@ -784,7 +786,8 @@ function renderRoom(forceOptions = false) {
   if (ui?.lobbyPanel) ui.lobbyPanel(panel, room, ctx(), (data) => socket.emit("room:pref", { game: room.game, data }, handle));
   else panel.innerHTML = "";
 
-  $("#btn-lobby").classList.toggle("hidden", !(amHost || room.isDemo));
+  const inlineLobby = room.game === "codenames" && room.status === "playing";
+  $("#btn-lobby").classList.toggle("hidden", inlineLobby || !(amHost || room.isDemo));
   $("#demo-badge").classList.toggle("hidden", !isSpectatingGame());
 }
 
@@ -905,6 +908,8 @@ function ctx() {
   return {
     t, esc, toast, haptic, confirmBox, me, room, nameOf, lang, nf,
     isHost: !!(me && room && room.hostId === me.id),
+    canBackToLobby: !!(me && room && (room.hostId === me.id || room.isDemo)),
+    toLobby: () => socket.emit("room:toLobby", {}, handle),
     now: () => Date.now() + clockOffset,
     act: (data, cb) => socket.emit("game:action", data, (res) => { if (res?.error) toast(t(res.error)); cb?.(res); }),
     restart: startGame,
@@ -927,6 +932,8 @@ let renderedGame = null;
 function renderGame() {
   if (!gameState) return;
   $("#demo-badge")?.classList.toggle("hidden", !isSpectatingGame());
+  const canLobby = !!(me && room && (room.hostId === me.id || room.isDemo));
+  $("#btn-lobby")?.classList.toggle("hidden", gameState.game === "codenames" || !canLobby);
   const area = $("#game-area");
   const ui = GAME_UI[gameState.game];
   if (renderedGame !== gameState.game) { area.innerHTML = ""; renderedGame = gameState.game; }
