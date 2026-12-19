@@ -160,7 +160,7 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
     @keyframes cnpop { from { transform:scale(.85); opacity:0; } to { transform:scale(1); opacity:1; } }
 
     /* ── Top-Board (Blue | Game Log | Red) ── */
-    .cn-topgrid { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:6px; margin-bottom:10px; direction:ltr; align-items:stretch; }
+    .cn-topgrid { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:6px; margin-bottom:24px; direction:ltr; align-items:stretch; }
     .cn-col { display:flex; flex-direction:column; gap:5px; }
     .cn-rolebox { border-radius:9px; padding:5px 7px; color:#fff; font-size:11px; border:2px solid rgba(255,255,255,.18);
                   background:linear-gradient(180deg, var(--tb1), var(--tb2)); box-shadow:0 3px 8px #0004; }
@@ -179,7 +179,7 @@ Object.assign(I18N.en, { cn_pick: "Choose team and role", cn_yourTeamPick: "Your
 
     .cn-role { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; padding:8px 12px; border-radius:10px;
                background:rgba(34, 42, 52, 0.85); color:#f6ecd4; font-size:12px; border:1px solid rgba(255,255,255,.12); } .cn-role b { font-size:14px; }
-    .cn-panel { border:2px solid var(--line); border-inline-end:5px solid var(--tc); border-radius:12px; background:#fffdf7; padding:11px 13px; margin-bottom:10px; }
+    .cn-panel { border:2px solid var(--line); border-inline-end:5px solid var(--tc); border-radius:12px; background:#fffdf7; padding:11px 13px; margin-bottom:16px; }
     .cn-panel h3 { margin:0; font-size:16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .cn-chip { display:inline-flex; align-items:center; gap:8px; padding:4px 6px 4px 12px; border-radius:22px; border:2px solid color-mix(in srgb, var(--tc) 40%, transparent);
                background:color-mix(in srgb, var(--tc) 8%, #fff); font-size:16px; font-weight:bold; color:var(--ink); }
