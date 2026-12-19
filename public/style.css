@@ -304,6 +304,20 @@ html.in-game, html.in-game body {
   background: #000 !important;
   background-image: none !important;
 }
+html.in-game main {
+  padding-top: 8px;
+  padding-bottom: 220px;
+}
+html.in-game.classic main {
+  margin-top: 14px;
+  margin-bottom: 0;
+  padding-top: 10px;
+  padding-bottom: 220px;
+  border-bottom: 0;
+}
+html.in-game.classic main::after {
+  display: none;
+}
 html.in-game #view-game .card {
   background: rgba(12, 18, 26, 0.72) !important;
   background-image: none !important;
@@ -313,6 +327,9 @@ html.in-game #view-game .card {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75) !important;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  margin-top: 4px;
+  margin-bottom: 12px;
+  padding: 14px 14px;
 }
 html.in-game #view-game .card h2,
 html.in-game #view-game .status-line,
@@ -416,6 +433,90 @@ html.classic, html.classic body {
 .classic h2 { text-align: center; }
 .classic h2::before, .classic h2::after { content: " ❖ "; color: var(--gold); font-size: 13px; }
 .classic button.btn { border-radius: 12px; box-shadow: 0 3px 0 #0e1428; }
+.classic button.btn:disabled { opacity: 0.72; color: rgba(241, 228, 198, 0.88); }
+
+/* ───── Klassisch (Rot/Lila): lesbare hell-creme Schrift & farblich passende rote Kästen mit weißer Schrift ───── */
+html.classic:not(.in-game) .card h2 {
+  color: var(--cream);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+html.classic:not(.in-game) label,
+html.classic:not(.in-game) .muted,
+html.classic:not(.in-game) .gd-desc,
+html.classic:not(.in-game) .gd-cap,
+html.classic:not(.in-game) .gd-need,
+html.classic:not(.in-game) .gcard b {
+  color: var(--cream);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+html.classic:not(.in-game) .gcard.selected b {
+  color: #ffe8a6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+html.classic:not(.in-game) #input-code {
+  background: var(--cream);
+  color: var(--dark);
+  border-color: var(--gold);
+}
+html.classic:not(.in-game) .tp,
+html.classic:not(.in-game) .acc,
+html.classic:not(.in-game) .inner-acc {
+  background: color-mix(in srgb, var(--field) 78%, var(--field-deep));
+  color: #ffffff;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+html.classic:not(.in-game) .tp h3,
+html.classic:not(.in-game) .acc summary,
+html.classic:not(.in-game) .acc-body {
+  color: #ffffff;
+}
+html.classic:not(.in-game) .acc summary::after { color: var(--cream); }
+html.classic:not(.in-game) .acc-body { border-top-color: rgba(201, 162, 78, 0.45); }
+html.classic:not(.in-game) .tp label,
+html.classic:not(.in-game) .acc label,
+html.classic:not(.in-game) .tp .muted,
+html.classic:not(.in-game) .acc .muted {
+  color: var(--cream);
+  text-shadow: none;
+}
+html.classic:not(.in-game) .tp-badge {
+  background: var(--dark);
+  color: var(--cream);
+  border-color: var(--gold);
+}
+html.classic:not(.in-game) .tp-box {
+  background: color-mix(in srgb, var(--field-deep) 80%, var(--field));
+  color: #ffffff;
+  border-color: rgba(201, 162, 78, 0.55);
+}
+html.classic:not(.in-game) .tp-box-hd b { color: #ffffff !important; }
+html.classic:not(.in-game) .tp-box-hd small { color: var(--cream); }
+html.classic:not(.in-game) .seg button {
+  background: var(--cream);
+  color: var(--dark);
+  border-color: var(--gold);
+}
+html.classic:not(.in-game) .seg button.on {
+  background: var(--dark);
+  color: #ffffff;
+  border-color: var(--gold);
+}
+html.classic:not(.in-game) .stat-box,
+html.classic:not(.in-game) .rank-row {
+  background: color-mix(in srgb, var(--field-deep) 74%, var(--field));
+  color: #ffffff;
+  border-color: rgba(201, 162, 78, 0.45);
+}
+html.classic:not(.in-game) .stat-box b,
+html.classic:not(.in-game) .rank-num { color: var(--gold); }
+html.classic:not(.in-game) .stat-box small,
+html.classic:not(.in-game) .rank-row .muted { color: var(--cream); }
+html.classic:not(.in-game) .leave-btn {
+  background: color-mix(in srgb, var(--field-deep) 85%, #000) !important;
+  color: var(--cream) !important;
+  border-color: var(--gold) !important;
+}
 
 h2 { margin: 0 0 10px; font-size: 18px; color: var(--accent); }
 html[data-style="modern"] h2 { color: var(--ink); }
