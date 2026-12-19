@@ -199,6 +199,9 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPh).replace(/[:：]\s*$/, "");
+  });
   const ll = $("#lang-label");
   if (ll) ll.textContent = LANG_SHORT[lang] || lang.toUpperCase();
   renderThemeMenu();
@@ -733,14 +736,6 @@ function renderRoom(forceOptions = false) {
   startBtn.classList.toggle("hidden", !amHost);
   startBtn.disabled = needHumans;
   $("#wait-host").classList.toggle("hidden", amHost);
-
-  const needEl = $("#gd-need");
-  if (needHumans) {
-    needEl.textContent = t("needInviteMsg", { a: nf(humans), b: nf(minRequired) });
-    needEl.classList.remove("hidden");
-  } else {
-    needEl.classList.add("hidden");
-  }
 
   $("#btn-watch").classList.toggle("hidden", !(room.status === "playing" || canBot));
 

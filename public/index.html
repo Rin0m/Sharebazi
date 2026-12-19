@@ -59,13 +59,11 @@
     <div class="card">
       <div class="medal-big">🎲</div>
       <h2 class="center" data-i18n="welcome"></h2>
-      <p class="muted center" data-i18n="tagline"></p>
-      <div class="row" style="margin-top:14px">
+      <div class="row home-create-row">
         <button class="btn" id="btn-create" data-i18n="createRoom"></button>
       </div>
-      <label data-i18n="orCode"></label>
-      <div class="row">
-        <input id="input-code" maxlength="5" autocomplete="off" style="direction:ltr;text-transform:uppercase;letter-spacing:3px">
+      <div class="row home-join-row">
+        <input id="input-code" maxlength="5" autocomplete="off" data-i18n-ph="orCode" style="direction:ltr;text-transform:uppercase;letter-spacing:3px">
         <button class="btn sec" id="btn-join" data-i18n="join" style="flex:0 0 auto"></button>
       </div>
     </div>
@@ -85,7 +83,6 @@
 
       <button class="btn gd-start" id="btn-start"></button>
       <p id="wait-host" class="muted center hidden" data-i18n="waitHost"></p>
-      <p id="gd-need" class="gd-need hidden"></p>
       <div class="gd-sub-actions">
         <button class="btn sec" id="btn-watch" data-i18n="watchGame"></button>
       </div>
